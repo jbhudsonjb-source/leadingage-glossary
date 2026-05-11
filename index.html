@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>LeadingAge Glossary</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1F3864">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glossary">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+  :root {
+    --navy: #1F3864;
+    --navy-light: #2E5090;
+    --bg: #F7F8FA;
+    --card: #FFFFFF;
+    --border: #E2E5EA;
+    --text: #1A1F2E;
+    --muted: #6B7280;
+    --accent: #2E5090;
+    --highlight: #FFF3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: white;
+    padding: calc(32px + env(safe-area-inset-top)) 40px 24px;
+    box-shadow: 0 2px 12px rgba(31, 56, 100, 0.15);
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+  header .subtitle {
+    font-size: 14px;
+    opacity: 0.85;
+    font-weight: 400;
+  }
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 40px 60px;
+  }
+  .controls {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    position: sticky;
+    top: 12px;
+    z-index: 10;
+  }
+  .search-box {
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 12px 16px 12px 44px;
+    font-size: 15px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    font-family: inherit;
+  }
+  .search-box input:focus {
+    outline: none;
+    border-color: var(--navy);
+    box-shadow: 0 0 0 3px rgba(31, 56, 100, 0.1);
+  }
+  .search-box::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+  .chip {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    background: white;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--navy); color: var(--navy); }
+  .chip.active {
+    background: var(--navy);
+    color: white;
+    border-color: var(--navy);
+  }
+  .chip .count {
+    margin-left: 6px;
+    font-size: 11px;
+    opacity: 0.7;
+    font-weight: 600;
+  }
+  .results-meta {
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    padding: 0 4px;
+  }
+  .results {
+    display: grid;
+    gap: 12px;
+  }
+  .term-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 22px;
+    transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+  }
+  .term-card:hover {
+    border-color: var(--navy-light);
+    box-shadow: 0 2px 8px rgba(31, 56, 100, 0.08);
+  }
+  .term-header {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+  .term-acronym {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: -0.01em;
+  }
+  .term-full {
+    font-size: 14px;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .term-category {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    background: rgba(46, 80, 144, 0.08);
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .term-def {
+    font-size: 14.5px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  mark {
+    background: var(--highlight);
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty h3 { font-size: 18px; margin-bottom: 6px; color: var(--text); }
+  .empty p { font-size: 14px; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+  }
+  @media (max-width: 720px) {
+    header { padding: 24px 20px 20px; }
+    header h1 { font-size: 22px; }
+    .container { padding: 16px 16px 40px; }
+    .controls { padding: 14px; position: static; }
+    .term-card { padding: 14px 16px; }
+    .term-header { gap: 6px; }
+    .term-category { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>LeadingAge Glossary</h1>
+    <div class="subtitle">Aging services terms, acronyms, and definitions &middot; Prepared for Burt Hudson</div>
+  </header>
+
+  <div class="container">
+    <div class="controls">
+      <div class="search-box">
+        <input id="search" type="text" placeholder="Search terms, full names, or definitions..." autocomplete="off" autofocus />
+      </div>
+      <div class="filters" id="filters"></div>
+    </div>
+
+    <div class="results-meta" id="meta"></div>
+    <div class="results" id="results"></div>
+  </div>
+
+  <footer>
+    226 terms across 10 categories &middot; Built with Claude
+  </footer>
+
+<script>
+const DATA = [{"term": "SNF", "full": "Skilled Nursing Facility", "category": "Care Settings", "definition": "A facility that provides 24-hour skilled nursing care, rehabilitation, and medical services. Must be Medicare and/or Medicaid certified to receive federal reimbursement. Often used interchangeably with 'nursing home' though SNF specifically denotes Medicare-certified status."}, {"term": "NF", "full": "Nursing Facility", "category": "Care Settings", "definition": "Medicaid-certified institutional care setting. A facility may be dually certified as both SNF (Medicare) and NF (Medicaid)."}, {"term": "Post-Acute Care", "full": "Post-Acute Care", "category": "Care Settings", "definition": "Care delivered after a hospital stay to support recovery and rehabilitation. Includes SNF, IRF, LTCH, and home health. Typically Medicare Part A funded for a defined episode."}, {"term": "LTC", "full": "Long-Term Care", "category": "Care Settings", "definition": "Ongoing services for individuals who cannot perform activities of daily living independently. Spans nursing facility care, assisted living, home and community-based services, and adult day services."}, {"term": "LTSS", "full": "Long-Term Services and Supports", "category": "Care Settings", "definition": "The full continuum of medical and non-medical services for people with functional limitations. Federal terminology used by CMS and state Medicaid programs; broader than 'LTC.'"}, {"term": "AL", "full": "Assisted Living", "category": "Care Settings", "definition": "A residential care setting providing personal care, medication management, and supportive services for individuals who do not require skilled nursing. State-regulated; not federally certified."}, {"term": "ALF", "full": "Assisted Living Facility", "category": "Care Settings", "definition": "Common shorthand for an assisted living community, particularly in regulatory contexts."}, {"term": "IL", "full": "Independent Living", "category": "Care Settings", "definition": "Age-restricted housing for older adults who live independently. May offer optional services but no required care; not licensed as healthcare."}, {"term": "MC", "full": "Memory Care", "category": "Care Settings", "definition": "Specialized residential care for individuals with Alzheimer's disease or other dementias. Typically a secured unit within AL or SNF, with dementia-trained staff and structured programming."}, {"term": "CCRC", "full": "Continuing Care Retirement Community", "category": "Care Settings", "definition": "A community offering a continuum of care from independent living through skilled nursing on a single campus. Residents typically pay an entrance fee plus monthly fees. See also LPC."}, {"term": "LPC", "full": "Life Plan Community", "category": "Care Settings", "definition": "Industry-preferred rebrand of CCRC, adopted by LeadingAge and others to better reflect the resident value proposition. Functionally identical to CCRC."}, {"term": "Type A Contract", "full": "Type A Life Care Contract", "category": "Care Settings", "definition": "CCRC/LPC contract type providing unlimited future healthcare with little or no increase in monthly fees. Highest financial risk to provider; most predictable cost to resident."}, {"term": "Type B Contract", "full": "Modified Life Care Contract", "category": "Care Settings", "definition": "CCRC/LPC contract providing a defined number of healthcare days at IL rate, with additional days at market or discounted rates."}, {"term": "Type C Contract", "full": "Fee-for-Service Contract", "category": "Care Settings", "definition": "CCRC/LPC contract where residents pay market rate for healthcare as needed. Lowest entry fee, highest healthcare risk to resident."}, {"term": "Type D Contract", "full": "Rental Contract", "category": "Care Settings", "definition": "Month-to-month rental in a CCRC/LPC with no entrance fee; healthcare paid as used."}, {"term": "HCBS", "full": "Home and Community-Based Services", "category": "Care Settings", "definition": "Medicaid-funded services delivered in homes and community settings rather than institutions. Authorized through 1915(c) waivers, 1915(i) state plan options, and other authorities."}, {"term": "PACE", "full": "Program of All-Inclusive Care for the Elderly", "category": "Care Settings", "definition": "Medicare and Medicaid program providing comprehensive medical and social services to nursing-home-eligible adults 55+, allowing them to live at home. Capitated payment model."}, {"term": "Adult Day", "full": "Adult Day Services", "category": "Care Settings", "definition": "Daytime community-based programs offering supervision, social engagement, meals, and sometimes health services. Three models: social, medical, and specialized (e.g., dementia)."}, {"term": "HHA", "full": "Home Health Agency", "category": "Care Settings", "definition": "Medicare-certified agency delivering skilled nursing, therapy, and aide services in the home under physician orders."}, {"term": "Home Care", "full": "Home Care", "category": "Care Settings", "definition": "Non-medical personal care and homemaker services delivered in the home. Distinguished from 'home health,' which is skilled and physician-ordered."}, {"term": "Hospice", "full": "Hospice", "category": "Care Settings", "definition": "Comfort-focused care for individuals with a terminal prognosis of six months or less. Medicare benefit; care delivered at home, in a hospice facility, or in another residential setting."}, {"term": "Palliative Care", "full": "Palliative Care", "category": "Care Settings", "definition": "Specialized care focused on relief from symptoms and stress of serious illness. Unlike hospice, can be delivered alongside curative treatment at any disease stage."}, {"term": "IRF", "full": "Inpatient Rehabilitation Facility", "category": "Care Settings", "definition": "Hospital-level rehabilitation facility for patients requiring intensive therapy (typically 3+ hours/day). Reimbursed under IRF PPS."}, {"term": "LTCH", "full": "Long-Term Care Hospital", "category": "Care Settings", "definition": "Hospital-level facility for medically complex patients with extended length of stay (average 25+ days). Reimbursed under LTCH PPS."}, {"term": "AAA", "full": "Area Agency on Aging", "category": "Care Settings", "definition": "Local entities established under the Older Americans Act to plan, coordinate, and deliver services to older adults. Approximately 622 nationwide."}, {"term": "ADC", "full": "Adult Day Center", "category": "Care Settings", "definition": "Facility offering adult day services. See Adult Day."}, {"term": "Respite Care", "full": "Respite Care", "category": "Care Settings", "definition": "Short-term care designed to provide relief to family caregivers. Can be delivered in-home, at adult day centers, or in residential settings."}, {"term": "PDPM", "full": "Patient Driven Payment Model", "category": "Payment & Reimbursement", "definition": "SNF Medicare Part A payment system implemented October 2019, replacing RUG-IV. Classifies patients by clinical characteristics rather than therapy minutes; designed to align payment with patient acuity."}, {"term": "PDGM", "full": "Patient-Driven Groupings Model", "category": "Payment & Reimbursement", "definition": "Home health Medicare payment system implemented January 2020, replacing the 60-day episode model. Uses 30-day periods and clinical characteristics to determine payment."}, {"term": "PPS", "full": "Prospective Payment System", "category": "Payment & Reimbursement", "definition": "Medicare payment methodology using predetermined rates based on patient classification rather than reported costs. Applies to SNF, HHA, IRF, LTCH, and others, each with distinct PPS rules."}, {"term": "RUG", "full": "Resource Utilization Group", "category": "Payment & Reimbursement", "definition": "Legacy SNF classification system (RUG-III, RUG-IV) used to determine Medicare per diem rates prior to PDPM. Some state Medicaid programs still use RUG-based pricing."}, {"term": "MDS", "full": "Minimum Data Set", "category": "Payment & Reimbursement", "definition": "Federally mandated SNF resident assessment instrument. Drives Medicare payment, quality measures, care planning, and survey processes. Currently MDS 3.0."}, {"term": "OASIS", "full": "Outcome and Assessment Information Set", "category": "Payment & Reimbursement", "definition": "Standardized home health assessment used for payment, quality measurement, and care planning. Currently OASIS-E."}, {"term": "IRF-PAI", "full": "IRF Patient Assessment Instrument", "category": "Payment & Reimbursement", "definition": "Required assessment for inpatient rehabilitation facility patients, used for payment and quality reporting."}, {"term": "FFS", "full": "Fee-for-Service", "category": "Payment & Reimbursement", "definition": "Traditional payment model where providers are paid for each service delivered. Contrasts with capitation and value-based payment."}, {"term": "MA", "full": "Medicare Advantage", "category": "Payment & Reimbursement", "definition": "Medicare Part C. Private health plans contracted with CMS to provide Medicare benefits. Now covers more than half of Medicare beneficiaries; major implications for SNF and home health reimbursement and prior authorization."}, {"term": "I-SNP", "full": "Institutional Special Needs Plan", "category": "Payment & Reimbursement", "definition": "Type of Medicare Advantage plan limited to beneficiaries who reside or are expected to reside in an institutional setting. Common provider-sponsored model in the SNF sector."}, {"term": "D-SNP", "full": "Dual-Eligible Special Needs Plan", "category": "Payment & Reimbursement", "definition": "Medicare Advantage plan for beneficiaries dually enrolled in Medicare and Medicaid. Increasingly central to integrated care strategy."}, {"term": "C-SNP", "full": "Chronic Condition Special Needs Plan", "category": "Payment & Reimbursement", "definition": "Medicare Advantage plan for beneficiaries with specified severe or disabling chronic conditions."}, {"term": "VBP", "full": "Value-Based Purchasing", "category": "Payment & Reimbursement", "definition": "Payment program tying Medicare reimbursement to performance on quality measures. SNF VBP currently focuses on rehospitalization; expanding to additional measures."}, {"term": "VBC", "full": "Value-Based Care", "category": "Payment & Reimbursement", "definition": "Care delivery and payment philosophy linking provider reimbursement to outcomes, quality, and cost rather than service volume."}, {"term": "ACO", "full": "Accountable Care Organization", "category": "Payment & Reimbursement", "definition": "Group of providers jointly accountable for cost and quality of a defined patient population under Medicare Shared Savings Program or other arrangements."}, {"term": "ACO REACH", "full": "ACO Realizing Equity, Access, and Community Health", "category": "Payment & Reimbursement", "definition": "CMS Innovation Center model emphasizing health equity and provider-led accountable care. Successor to Direct Contracting; runs through 2026."}, {"term": "MSSP", "full": "Medicare Shared Savings Program", "category": "Payment & Reimbursement", "definition": "Permanent Medicare ACO program under which provider groups can earn shared savings (and accept downside risk) for managing total cost of care."}, {"term": "Bundled Payment", "full": "Bundled Payment", "category": "Payment & Reimbursement", "definition": "Single payment covering all services for an episode of care across providers. CMS BPCI Advanced is the current voluntary model."}, {"term": "BPCI", "full": "Bundled Payments for Care Improvement", "category": "Payment & Reimbursement", "definition": "CMS Innovation Center bundled payment program. BPCI Advanced is the current iteration."}, {"term": "DRG", "full": "Diagnosis-Related Group", "category": "Payment & Reimbursement", "definition": "Hospital inpatient payment classification under Medicare IPPS. Determines hospital reimbursement based on patient diagnosis and procedures."}, {"term": "MS-DRG", "full": "Medicare Severity DRG", "category": "Payment & Reimbursement", "definition": "Current version of the DRG system, refined to reflect patient severity."}, {"term": "RVU", "full": "Relative Value Unit", "category": "Payment & Reimbursement", "definition": "Standardized measure used to determine physician payment under the Medicare Physician Fee Schedule."}, {"term": "Per Diem", "full": "Per Diem Rate", "category": "Payment & Reimbursement", "definition": "Daily payment rate, common in SNF Medicaid reimbursement and managed care contracts."}, {"term": "Capitation", "full": "Capitation", "category": "Payment & Reimbursement", "definition": "Fixed per-member-per-month payment to a provider or plan to cover defined services regardless of utilization. Core mechanism in MA, PACE, and many ACOs."}, {"term": "PMPM", "full": "Per Member Per Month", "category": "Payment & Reimbursement", "definition": "Standard unit for capitated payments and managed care contracting."}, {"term": "MLTSS", "full": "Managed Long-Term Services and Supports", "category": "Payment & Reimbursement", "definition": "State Medicaid programs that contract with managed care organizations to deliver LTSS, often integrating physical health, behavioral health, and LTSS."}, {"term": "DSH", "full": "Disproportionate Share Hospital", "category": "Payment & Reimbursement", "definition": "Hospitals receiving supplemental Medicare/Medicaid payments for serving a high proportion of low-income patients."}, {"term": "UPL", "full": "Upper Payment Limit", "category": "Payment & Reimbursement", "definition": "Federal cap on Medicaid payments to certain provider classes. Mechanism through which states draw down additional federal Medicaid match for nursing facilities."}, {"term": "Provider Tax", "full": "Provider Assessment / Provider Tax", "category": "Payment & Reimbursement", "definition": "State tax on healthcare providers (including nursing facilities) used to draw down federal Medicaid match. Subject to federal limits and current congressional scrutiny."}, {"term": "IGT", "full": "Intergovernmental Transfer", "category": "Payment & Reimbursement", "definition": "Transfer of funds between governmental entities used to finance the non-federal share of Medicaid payments. Common mechanism for public nursing facilities."}, {"term": "FMAP", "full": "Federal Medical Assistance Percentage", "category": "Payment & Reimbursement", "definition": "Percentage of Medicaid costs paid by the federal government. Varies by state from 50% to roughly 77% based on per capita income."}, {"term": "Dual Eligible", "full": "Dual Eligible", "category": "Payment & Reimbursement", "definition": "Individual enrolled in both Medicare and Medicaid. High-need population central to integrated care strategy."}, {"term": "QMB", "full": "Qualified Medicare Beneficiary", "category": "Payment & Reimbursement", "definition": "Medicaid program that pays Medicare premiums and cost-sharing for low-income beneficiaries."}, {"term": "Spend Down", "full": "Medicaid Spend Down", "category": "Payment & Reimbursement", "definition": "Process by which individuals with income or assets above Medicaid limits incur medical expenses to qualify for coverage. Common pathway into Medicaid nursing facility coverage."}, {"term": "MOON", "full": "Medicare Outpatient Observation Notice", "category": "Payment & Reimbursement", "definition": "Required notice to hospital patients in observation status for more than 24 hours. Affects whether subsequent SNF stay qualifies for Medicare coverage."}, {"term": "3-Day Rule", "full": "3-Day Qualifying Hospital Stay", "category": "Payment & Reimbursement", "definition": "Traditional Medicare requirement of a 3-day inpatient hospital stay before Medicare Part A SNF coverage. Waived in some MA plans and certain CMS demonstrations."}, {"term": "CMS", "full": "Centers for Medicare & Medicaid Services", "category": "Regulatory & Compliance", "definition": "Federal agency within HHS that administers Medicare, Medicaid, CHIP, and related programs. Primary federal regulator of nursing facilities and home health."}, {"term": "HHS", "full": "U.S. Department of Health and Human Services", "category": "Regulatory & Compliance", "definition": "Cabinet department housing CMS, FDA, CDC, NIH, ACL, OIG, and other agencies relevant to aging services."}, {"term": "ACL", "full": "Administration for Community Living", "category": "Regulatory & Compliance", "definition": "HHS agency administering the Older Americans Act and supporting home and community-based services."}, {"term": "AoA", "full": "Administration on Aging", "category": "Regulatory & Compliance", "definition": "Component of ACL responsible for the Older Americans Act programs."}, {"term": "OIG", "full": "Office of Inspector General", "category": "Regulatory & Compliance", "definition": "HHS oversight body that investigates fraud, waste, and abuse. Issues exclusion lists, advisory opinions, and compliance guidance relevant to providers."}, {"term": "OCR", "full": "Office for Civil Rights", "category": "Regulatory & Compliance", "definition": "HHS agency enforcing HIPAA privacy and security rules and federal civil rights laws in healthcare."}, {"term": "OMB", "full": "Office of Management and Budget", "category": "Regulatory & Compliance", "definition": "Executive Office of the President agency that reviews federal regulations and clears them for publication. All major CMS rules pass through OMB."}, {"term": "F-Tag", "full": "F-Tag (Federal Tag)", "category": "Regulatory & Compliance", "definition": "Numbered citation referencing a specific federal nursing facility regulation (e.g., F689 Accidents). Used in survey deficiencies; foundation of nursing home compliance."}, {"term": "CoP", "full": "Conditions of Participation", "category": "Regulatory & Compliance", "definition": "Federal requirements that providers must meet to participate in Medicare and Medicaid. Distinct from Conditions for Coverage (used for some provider types)."}, {"term": "Reform Law", "full": "Nursing Home Reform Act / OBRA '87", "category": "Regulatory & Compliance", "definition": "1987 law that established the modern nursing facility regulatory framework, including resident rights, the MDS, and the survey process."}, {"term": "Phase 3", "full": "Phase 3 Requirements of Participation", "category": "Regulatory & Compliance", "definition": "Final phase of CMS's 2016 nursing facility regulations, including QAPI, compliance and ethics, infection preventionist requirements, and trauma-informed care."}, {"term": "QAPI", "full": "Quality Assurance and Performance Improvement", "category": "Regulatory & Compliance", "definition": "Required nursing facility framework integrating quality assurance and continuous performance improvement across all care, services, and operations."}, {"term": "Survey", "full": "Survey (Recertification Survey)", "category": "Regulatory & Compliance", "definition": "Periodic on-site inspection by state survey agencies (acting on behalf of CMS) to assess compliance with federal requirements. Standard, complaint, and revisit surveys all occur."}, {"term": "Statement of Deficiencies", "full": "Statement of Deficiencies (CMS-2567)", "category": "Regulatory & Compliance", "definition": "Form documenting deficiencies cited during a survey. Provider must submit a Plan of Correction in response."}, {"term": "POC", "full": "Plan of Correction", "category": "Regulatory & Compliance", "definition": "Provider's required response to survey deficiencies, including corrective actions, monitoring, and completion dates."}, {"term": "IJ", "full": "Immediate Jeopardy", "category": "Regulatory & Compliance", "definition": "Highest level of survey deficiency, indicating noncompliance has caused or is likely to cause serious injury, harm, impairment, or death. Triggers expedited enforcement."}, {"term": "CMP", "full": "Civil Money Penalty", "category": "Regulatory & Compliance", "definition": "Monetary fine imposed by CMS for nursing facility noncompliance. Per-day or per-instance; can be substantial."}, {"term": "DPNA", "full": "Denial of Payment for New Admissions", "category": "Regulatory & Compliance", "definition": "CMS enforcement remedy prohibiting Medicare/Medicaid payment for new admissions to a noncompliant facility."}, {"term": "SFF", "full": "Special Focus Facility", "category": "Regulatory & Compliance", "definition": "CMS designation for nursing facilities with persistent quality problems. Subject to enhanced oversight and risk of termination."}, {"term": "Five-Star", "full": "Five-Star Quality Rating System", "category": "Regulatory & Compliance", "definition": "CMS rating system for nursing facilities based on health inspections, staffing, and quality measures. Published on Care Compare."}, {"term": "Care Compare", "full": "Medicare Care Compare", "category": "Regulatory & Compliance", "definition": "CMS public-facing website displaying provider quality data across nursing facilities, home health, hospice, hospitals, and other settings."}, {"term": "PBJ", "full": "Payroll-Based Journal", "category": "Regulatory & Compliance", "definition": "CMS system requiring nursing facilities to submit auditable staffing data based on payroll records. Drives staffing star rating and the federal staffing standard."}, {"term": "Staffing Mandate", "full": "Federal Staffing Mandate", "category": "Regulatory & Compliance", "definition": "CMS minimum staffing standard for nursing facilities published in 2024, requiring specified RN, NA, and total nursing hours per resident day. Subject to phased implementation and ongoing legal challenge."}, {"term": "HRD", "full": "Hours per Resident Day", "category": "Regulatory & Compliance", "definition": "Standard staffing metric calculating nursing hours divided by total resident days. Foundation of the federal staffing standard."}, {"term": "PPD", "full": "Per Patient Day / Per Resident Day", "category": "Regulatory & Compliance", "definition": "Common denominator for staffing, cost, and clinical metrics in long-term care."}, {"term": "HIPAA", "full": "Health Insurance Portability and Accountability Act", "category": "Regulatory & Compliance", "definition": "1996 federal law establishing privacy, security, and breach notification standards for protected health information."}, {"term": "PHI", "full": "Protected Health Information", "category": "Regulatory & Compliance", "definition": "Individually identifiable health information protected under HIPAA."}, {"term": "ePHI", "full": "Electronic Protected Health Information", "category": "Regulatory & Compliance", "definition": "PHI in electronic form. Subject to HIPAA Security Rule administrative, physical, and technical safeguards."}, {"term": "BAA", "full": "Business Associate Agreement", "category": "Regulatory & Compliance", "definition": "HIPAA-required contract between a covered entity and any vendor that creates, receives, maintains, or transmits PHI on its behalf."}, {"term": "ADA", "full": "Americans with Disabilities Act", "category": "Regulatory & Compliance", "definition": "1990 civil rights law prohibiting disability-based discrimination. Title I (employment), Title II (public entities), and Title III (public accommodations) all relevant to aging services providers."}, {"term": "Olmstead", "full": "Olmstead Decision", "category": "Regulatory & Compliance", "definition": "1999 U.S. Supreme Court decision under the ADA requiring states to provide services in the most integrated setting appropriate. Foundation of HCBS rebalancing policy."}, {"term": "FCA", "full": "False Claims Act", "category": "Regulatory & Compliance", "definition": "Federal law prohibiting submission of false claims to government programs. Major Medicare/Medicaid enforcement tool; treble damages plus per-claim penalties."}, {"term": "AKS", "full": "Anti-Kickback Statute", "category": "Regulatory & Compliance", "definition": "Federal criminal statute prohibiting offering, paying, soliciting, or receiving remuneration to induce referrals for federal healthcare program business. Safe harbors are critical to deal structuring."}, {"term": "Stark Law", "full": "Physician Self-Referral Law", "category": "Regulatory & Compliance", "definition": "Federal law restricting physician referrals for designated health services to entities with which the physician has a financial relationship. Strict liability."}, {"term": "EMTALA", "full": "Emergency Medical Treatment and Labor Act", "category": "Regulatory & Compliance", "definition": "Federal law requiring hospitals to screen and stabilize patients with emergency conditions regardless of ability to pay."}, {"term": "LSC", "full": "Life Safety Code", "category": "Regulatory & Compliance", "definition": "NFPA 101 standard incorporated into federal nursing facility regulations. Foundation of fire safety surveys."}, {"term": "EP", "full": "Emergency Preparedness Rule", "category": "Regulatory & Compliance", "definition": "CMS requirement that providers maintain risk assessments, communication plans, policies, and training for emergencies and disasters."}, {"term": "RN", "full": "Registered Nurse", "category": "Workforce", "definition": "Licensed nurse with associate, bachelor's, or higher nursing degree. State-licensed scope of practice; central to SNF skilled care and assessment."}, {"term": "LPN", "full": "Licensed Practical Nurse", "category": "Workforce", "definition": "Licensed nurse, also called LVN in some states, with practical nursing training. Performs delegated tasks under RN or physician supervision."}, {"term": "LVN", "full": "Licensed Vocational Nurse", "category": "Workforce", "definition": "Equivalent to LPN; designation used in California and Texas."}, {"term": "CNA", "full": "Certified Nursing Assistant", "category": "Workforce", "definition": "Frontline direct care worker who has completed state-required training and competency evaluation. Largest workforce category in nursing facilities."}, {"term": "NA", "full": "Nurse Aide", "category": "Workforce", "definition": "Federal regulatory term for direct care worker; equivalent to CNA in most contexts."}, {"term": "DON", "full": "Director of Nursing", "category": "Workforce", "definition": "Senior nursing leader in a nursing facility. Federally required RN role with broad responsibility for nursing services."}, {"term": "ADON", "full": "Assistant Director of Nursing", "category": "Workforce", "definition": "Deputy nursing leader supporting the DON, often with operational or quality focus."}, {"term": "NHA", "full": "Nursing Home Administrator", "category": "Workforce", "definition": "Licensed administrator responsible for overall operation of a nursing facility. Licensure requirements vary by state."}, {"term": "MDS Coordinator", "full": "MDS Coordinator", "category": "Workforce", "definition": "Nurse responsible for completing and submitting the Minimum Data Set. Critical role for Medicare reimbursement and quality reporting accuracy."}, {"term": "IP", "full": "Infection Preventionist", "category": "Workforce", "definition": "Federally required role in nursing facilities responsible for the infection prevention and control program. Must have specialized training."}, {"term": "DCS", "full": "Direct Care Staff", "category": "Workforce", "definition": "Workers who provide hands-on personal care, including CNAs, home health aides, and personal care aides."}, {"term": "DSP", "full": "Direct Support Professional", "category": "Workforce", "definition": "Worker supporting individuals with intellectual or developmental disabilities. Common role in I/DD provider organizations."}, {"term": "HHA (worker)", "full": "Home Health Aide", "category": "Workforce", "definition": "Worker who provides personal care and limited health-related tasks under nurse supervision in a Medicare-certified home health agency."}, {"term": "PCA", "full": "Personal Care Aide", "category": "Workforce", "definition": "Non-medical caregiver providing personal care and homemaking services, typically in HCBS or private-pay home care."}, {"term": "MA-C", "full": "Medication Aide / Medication Assistant Certified", "category": "Workforce", "definition": "Worker certified to administer medications under nurse supervision. Scope and title vary by state."}, {"term": "OT", "full": "Occupational Therapy / Therapist", "category": "Workforce", "definition": "Therapy discipline focused on activities of daily living, fine motor function, and adaptive equipment."}, {"term": "PT", "full": "Physical Therapy / Therapist", "category": "Workforce", "definition": "Therapy discipline focused on mobility, strength, and gross motor function."}, {"term": "SLP", "full": "Speech-Language Pathologist", "category": "Workforce", "definition": "Therapy discipline addressing speech, language, cognition, and swallowing (dysphagia)."}, {"term": "COTA", "full": "Certified Occupational Therapy Assistant", "category": "Workforce", "definition": "Licensed assistant working under OT supervision."}, {"term": "PTA", "full": "Physical Therapist Assistant", "category": "Workforce", "definition": "Licensed assistant working under PT supervision."}, {"term": "SW", "full": "Social Worker", "category": "Workforce", "definition": "Required nursing facility role addressing psychosocial needs, discharge planning, and resident advocacy."}, {"term": "MSW", "full": "Master of Social Work", "category": "Workforce", "definition": "Graduate-level social work credential. Required for some clinical and leadership roles."}, {"term": "Activities Director", "full": "Activities Director / Director of Resident Services", "category": "Workforce", "definition": "Federally required nursing facility role responsible for an activities program meeting resident interests and needs."}, {"term": "NP", "full": "Nurse Practitioner", "category": "Workforce", "definition": "Advanced practice registered nurse with prescriptive authority. Increasingly central to SNF clinical models, particularly under MA and I-SNP arrangements."}, {"term": "PA", "full": "Physician Assistant", "category": "Workforce", "definition": "Licensed clinician practicing in collaboration with physicians. Common in SNF and post-acute clinical models."}, {"term": "APRN", "full": "Advanced Practice Registered Nurse", "category": "Workforce", "definition": "Umbrella term for NPs, CNSs, CRNAs, and CNMs."}, {"term": "Medical Director", "full": "Medical Director", "category": "Workforce", "definition": "Required SNF role; physician responsible for coordination of medical care and implementation of resident care policies."}, {"term": "PHCAST", "full": "Personal and Home Care Aide State Training", "category": "Workforce", "definition": "Federal grant program supporting state efforts to develop standardized direct care training."}, {"term": "Career Lattice", "full": "Career Lattice", "category": "Workforce", "definition": "Workforce strategy creating defined paths from entry-level direct care into nursing and clinical roles. Central to LeadingAge workforce policy."}, {"term": "Apprenticeship", "full": "Registered Apprenticeship", "category": "Workforce", "definition": "DOL-registered earn-and-learn workforce program. Increasingly used for CNA, NA, and other aging-services roles."}, {"term": "QM", "full": "Quality Measure", "category": "Operations & Quality", "definition": "Standardized metric used to assess provider performance. Drives Five-Star ratings, VBP, and public reporting."}, {"term": "QRP", "full": "Quality Reporting Program", "category": "Operations & Quality", "definition": "CMS pay-for-reporting program requiring submission of standardized quality data. SNF QRP, HH QRP, IRF QRP, LTCH QRP, Hospice QRP all exist."}, {"term": "ADL", "full": "Activities of Daily Living", "category": "Operations & Quality", "definition": "Basic self-care activities: bathing, dressing, toileting, transferring, eating, continence. Foundational measure of functional status."}, {"term": "IADL", "full": "Instrumental Activities of Daily Living", "category": "Operations & Quality", "definition": "More complex tasks: managing medications, finances, transportation, meal prep, housekeeping. Used to assess community-living capacity."}, {"term": "Census", "full": "Census", "category": "Operations & Quality", "definition": "Number of residents/patients in care on a given day. Core operating metric; drives revenue and staffing."}, {"term": "Occupancy", "full": "Occupancy Rate", "category": "Operations & Quality", "definition": "Census divided by licensed/operational beds, expressed as a percentage. Industry recovery from pandemic-era declines remains incomplete."}, {"term": "ALOS", "full": "Average Length of Stay", "category": "Operations & Quality", "definition": "Mean duration of stay across an admission cohort. Falling SNF ALOS reflects MA penetration and case-mix shifts."}, {"term": "Skilled Mix", "full": "Skilled Mix / Medicare Mix", "category": "Operations & Quality", "definition": "Share of SNF resident days reimbursed by Medicare or other higher-margin payers. Key driver of facility margin."}, {"term": "Payer Mix", "full": "Payer Mix", "category": "Operations & Quality", "definition": "Distribution of resident days by payer source (Medicare, Medicaid, private pay, MA, other)."}, {"term": "Acuity", "full": "Acuity", "category": "Operations & Quality", "definition": "Severity and complexity of patient/resident needs. Higher acuity drives both higher reimbursement and higher staffing demand."}, {"term": "Case Mix", "full": "Case Mix", "category": "Operations & Quality", "definition": "Aggregate measure of patient acuity used for payment and benchmarking. State Medicaid case-mix systems vary."}, {"term": "Hospital Readmission", "full": "30-Day Hospital Readmission", "category": "Operations & Quality", "definition": "Return to acute care within 30 days of discharge. Key SNF VBP measure and a primary driver of MA and ACO partner selection."}, {"term": "PAC Episode", "full": "Post-Acute Care Episode", "category": "Operations & Quality", "definition": "Defined period of post-acute services following hospitalization, typically 30, 60, or 90 days, used for episode-based payment and quality measurement."}, {"term": "Discharge to Community", "full": "Discharge to Community", "category": "Operations & Quality", "definition": "Quality measure reflecting share of patients successfully discharged home. Incorporated into SNF QRP and SNF VBP."}, {"term": "PRI", "full": "Patient Review Instrument", "category": "Operations & Quality", "definition": "State-specific assessment used in some Medicaid programs, notably New York."}, {"term": "POLST", "full": "Physician Orders for Life-Sustaining Treatment", "category": "Operations & Quality", "definition": "Portable medical orders documenting treatment preferences for seriously ill individuals. Called POLST, MOLST, or similar by state."}, {"term": "Advance Directive", "full": "Advance Directive", "category": "Operations & Quality", "definition": "Legal document expressing healthcare wishes if the individual loses decision-making capacity."}, {"term": "Person-Centered Care", "full": "Person-Centered Care", "category": "Operations & Quality", "definition": "Care philosophy organizing services around individual preferences, values, and goals rather than provider routines."}, {"term": "Culture Change", "full": "Culture Change", "category": "Operations & Quality", "definition": "Movement to transform institutional long-term care into resident-directed, home-like settings. Foundational to LeadingAge member identity."}, {"term": "Green House", "full": "The Green House Project", "category": "Operations & Quality", "definition": "Small-house nursing home model providing 24-hour skilled care in homes of 10-12 elders. Influential culture change model."}, {"term": "Eden Alternative", "full": "Eden Alternative", "category": "Operations & Quality", "definition": "Culture change philosophy emphasizing eliminating loneliness, helplessness, and boredom in nursing facilities."}, {"term": "Trauma-Informed Care", "full": "Trauma-Informed Care", "category": "Operations & Quality", "definition": "Care approach recognizing and responding to past trauma. Required element of Phase 3 nursing facility regulations."}, {"term": "Restraint", "full": "Restraint", "category": "Operations & Quality", "definition": "Federally regulated physical or chemical intervention restricting resident movement or behavior. Heavily restricted under federal regulations."}, {"term": "PASRR", "full": "Preadmission Screening and Resident Review", "category": "Operations & Quality", "definition": "Federal requirement to screen all NF applicants and residents for serious mental illness or intellectual disability and ensure appropriate placement and services."}, {"term": "Dementia", "full": "Dementia", "category": "Clinical", "definition": "Umbrella term for cognitive decline severe enough to interfere with daily life. Alzheimer's disease is the most common type."}, {"term": "AD", "full": "Alzheimer's Disease", "category": "Clinical", "definition": "Progressive neurodegenerative disease and most common cause of dementia."}, {"term": "MCI", "full": "Mild Cognitive Impairment", "category": "Clinical", "definition": "Cognitive decline beyond normal aging but not severe enough to meet dementia criteria. Often a precursor stage."}, {"term": "BPSD", "full": "Behavioral and Psychological Symptoms of Dementia", "category": "Clinical", "definition": "Non-cognitive symptoms including agitation, depression, psychosis, and apathy. Major driver of nursing facility staffing demands."}, {"term": "GDS", "full": "Global Deterioration Scale", "category": "Clinical", "definition": "Seven-stage scale for primary degenerative dementia; clinical reference for disease progression."}, {"term": "MMSE", "full": "Mini-Mental State Examination", "category": "Clinical", "definition": "Common cognitive screening tool. Increasingly replaced by MoCA in some settings."}, {"term": "MoCA", "full": "Montreal Cognitive Assessment", "category": "Clinical", "definition": "Cognitive screening tool with greater sensitivity to MCI than MMSE."}, {"term": "PHQ-9", "full": "Patient Health Questionnaire-9", "category": "Clinical", "definition": "Validated depression screening tool, used in MDS Section D."}, {"term": "BIMS", "full": "Brief Interview for Mental Status", "category": "Clinical", "definition": "Cognitive screening embedded in the MDS; used for clinical assessment and case-mix."}, {"term": "CAA", "full": "Care Area Assessment", "category": "Clinical", "definition": "Structured framework used in conjunction with the MDS to drive comprehensive resident care planning."}, {"term": "Pressure Injury", "full": "Pressure Injury / Pressure Ulcer", "category": "Clinical", "definition": "Localized damage to skin and underlying tissue, typically over a bony prominence. Major nursing facility quality measure."}, {"term": "UTI", "full": "Urinary Tract Infection", "category": "Clinical", "definition": "Common infection in long-term care; subject to antibiotic stewardship and infection control programs."}, {"term": "Polypharmacy", "full": "Polypharmacy", "category": "Clinical", "definition": "Concurrent use of multiple medications. Quality and safety concern in older adults; addressed through medication review and deprescribing."}, {"term": "Antipsychotic", "full": "Antipsychotic Use", "category": "Clinical", "definition": "Medication class subject to specific reduction initiatives in nursing facilities. CMS publishes off-label and indicated antipsychotic use rates."}, {"term": "Falls", "full": "Falls", "category": "Clinical", "definition": "Major cause of injury in older adults and a tracked nursing facility quality measure. Falls with major injury reported through MDS."}, {"term": "HUD", "full": "U.S. Department of Housing and Urban Development", "category": "Housing", "definition": "Federal department administering affordable housing programs. Section 202, Section 8, and other programs are central to LeadingAge housing members."}, {"term": "Section 202", "full": "Section 202 Supportive Housing for the Elderly", "category": "Housing", "definition": "HUD program providing capital advances and project rental assistance for affordable senior housing. Cornerstone of nonprofit affordable senior housing."}, {"term": "Section 8", "full": "Section 8 / Housing Choice Voucher", "category": "Housing", "definition": "HUD rental assistance program. Project-based and tenant-based forms both serve older adults."}, {"term": "PRAC", "full": "Project Rental Assistance Contract", "category": "Housing", "definition": "Project-based rental assistance attached to Section 202 properties."}, {"term": "LIHTC", "full": "Low-Income Housing Tax Credit", "category": "Housing", "definition": "Federal tax credit program (Section 42) financing the bulk of new affordable housing development, including senior housing."}, {"term": "AMI", "full": "Area Median Income", "category": "Housing", "definition": "HUD-published income benchmark used to set affordability thresholds (typically 30%, 50%, 60%, 80% AMI)."}, {"term": "RAD", "full": "Rental Assistance Demonstration", "category": "Housing", "definition": "HUD program allowing conversion of public housing and certain other assistance to long-term Section 8 contracts. Used to recapitalize aging affordable senior housing."}, {"term": "SHP", "full": "Service Coordinator Program", "category": "Housing", "definition": "HUD-funded service coordinators in affordable senior housing connecting residents to community services."}, {"term": "USDA RD", "full": "USDA Rural Development", "category": "Housing", "definition": "USDA programs (Section 515, 514/516, 521) supporting affordable rural housing including senior housing."}, {"term": "PRAC Refresh", "full": "Section 202 PRAC Refresh", "category": "Housing", "definition": "Recent HUD initiative addressing aging Section 202 PRAC properties through recapitalization tools."}, {"term": "LeadingAge", "full": "LeadingAge", "category": "Advocacy & Industry", "definition": "National 501(c)(3) association representing more than 5,000 nonprofit aging services providers. Headquartered in Washington, DC."}, {"term": "AHCA", "full": "American Health Care Association", "category": "Advocacy & Industry", "definition": "National association primarily representing for-profit nursing facility providers. Frequent coalition partner with LeadingAge on certain federal issues."}, {"term": "NCAL", "full": "National Center for Assisted Living", "category": "Advocacy & Industry", "definition": "Assisted living arm of AHCA."}, {"term": "Argentum", "full": "Argentum", "category": "Advocacy & Industry", "definition": "National association representing senior living operators, primarily for-profit assisted living and independent living."}, {"term": "ASHA", "full": "American Seniors Housing Association", "category": "Advocacy & Industry", "definition": "Trade association for senior housing owners, operators, and developers."}, {"term": "NHPCO", "full": "National Hospice and Palliative Care Organization", "category": "Advocacy & Industry", "definition": "Largest national membership organization for hospice and palliative care providers."}, {"term": "NAHC", "full": "National Association for Home Care & Hospice", "category": "Advocacy & Industry", "definition": "Trade association for home care, home health, and hospice. Recently merged with NHPCO into the National Alliance for Care at Home."}, {"term": "Alliance", "full": "National Alliance for Care at Home", "category": "Advocacy & Industry", "definition": "Organization formed by the recent merger of NAHC and NHPCO."}, {"term": "Justice in Aging", "full": "Justice in Aging", "category": "Advocacy & Industry", "definition": "National legal advocacy organization focused on the rights of low-income older adults."}, {"term": "Consumer Voice", "full": "National Consumer Voice for Quality Long-Term Care", "category": "Advocacy & Industry", "definition": "Consumer advocacy organization focused on long-term care residents and family members."}, {"term": "AGS", "full": "American Geriatrics Society", "category": "Advocacy & Industry", "definition": "Professional society for geriatricians and other geriatrics-focused clinicians."}, {"term": "AMDA", "full": "AMDA - The Society for Post-Acute and Long-Term Care Medicine", "category": "Advocacy & Industry", "definition": "Professional society for medical directors and clinicians in post-acute and long-term care."}, {"term": "ACHCA", "full": "American College of Health Care Administrators", "category": "Advocacy & Industry", "definition": "Professional association for long-term care administrators."}, {"term": "AAHSA", "full": "American Association of Homes and Services for the Aging", "category": "Advocacy & Industry", "definition": "Former name of LeadingAge, prior to 2011 rebranding."}, {"term": "The Arc", "full": "The Arc of the United States", "category": "Advocacy & Industry", "definition": "National advocacy organization for people with intellectual and developmental disabilities and their families. Includes a network of state and local chapters."}, {"term": "ANCOR", "full": "American Network of Community Options and Resources", "category": "Advocacy & Industry", "definition": "National association representing providers of community-based services to people with I/DD."}, {"term": "990", "full": "IRS Form 990", "category": "Finance", "definition": "Annual information return required of most tax-exempt organizations. Public document used by funders, regulators, and the public to assess nonprofits."}, {"term": "501(c)(3)", "full": "Section 501(c)(3)", "category": "Finance", "definition": "IRC section under which charitable, religious, educational, and certain other nonprofits are tax-exempt and eligible for deductible contributions."}, {"term": "UBIT", "full": "Unrelated Business Income Tax", "category": "Finance", "definition": "Tax on income from activities unrelated to a nonprofit's exempt purpose. Common consideration in nonprofit business model design."}, {"term": "Form 5500", "full": "Form 5500", "category": "Finance", "definition": "Annual return required for employee benefit plans under ERISA."}, {"term": "GAAP", "full": "Generally Accepted Accounting Principles", "category": "Finance", "definition": "U.S. accounting standards. Nonprofit-specific guidance under FASB ASC 958."}, {"term": "FASB", "full": "Financial Accounting Standards Board", "category": "Finance", "definition": "Body that establishes GAAP. ASC 958 governs nonprofit financial reporting."}, {"term": "Single Audit", "full": "Single Audit (Uniform Guidance)", "category": "Finance", "definition": "Federally required audit for organizations expending $750,000+ in federal awards in a fiscal year (threshold subject to update). Conducted under Uniform Guidance, 2 CFR Part 200."}, {"term": "EBITDA", "full": "Earnings Before Interest, Taxes, Depreciation, and Amortization", "category": "Finance", "definition": "Common operating profitability measure. EBITDA and EBITDAR are standard in senior living valuation."}, {"term": "EBITDAR", "full": "EBITDA plus Rent", "category": "Finance", "definition": "Operating measure adding back rent expense; commonly used to compare leased and owned operators in senior housing and skilled nursing."}, {"term": "DSCR", "full": "Debt Service Coverage Ratio", "category": "Finance", "definition": "Cash flow available to service debt divided by debt service. Bond covenants and lender requirements typically specify minimum thresholds."}, {"term": "Days Cash on Hand", "full": "Days Cash on Hand", "category": "Finance", "definition": "Liquidity metric: unrestricted cash and investments divided by daily operating expense. Common bond covenant in senior living."}, {"term": "MADS", "full": "Maximum Annual Debt Service", "category": "Finance", "definition": "Highest annual debt service payment over the life of an obligation; benchmark in senior living covenants."}, {"term": "PSR", "full": "Patient Service Revenue", "category": "Finance", "definition": "Revenue from patient/resident care services. Foundational metric in nursing facility and senior living financial analysis. Used by LeadingAge in member dues banding."}, {"term": "Net Assets", "full": "Net Assets", "category": "Finance", "definition": "Nonprofit equivalent of equity. Reported as net assets without donor restrictions and net assets with donor restrictions under FASB ASC 958."}, {"term": "Bond Financing", "full": "Tax-Exempt Bond Financing", "category": "Finance", "definition": "Common capital source for nonprofit aging services providers, often issued through state or local authorities."}, {"term": "Entry Fee", "full": "Entrance Fee", "category": "Finance", "definition": "Lump-sum payment by CCRC/LPC residents at move-in. Refundability varies by contract; major source of community capital and a regulated obligation."}, {"term": "Refundable Entry Fee", "full": "Refundable Entrance Fee", "category": "Finance", "definition": "Entry fee with a defined refund obligation, often 50%, 75%, 90%, or 100% of original fee, payable to estate or upon resale."}, {"term": "Actuarial Study", "full": "Actuarial Study", "category": "Finance", "definition": "Required (in many states) study assessing a CCRC/LPC's ability to meet long-term obligations to residents."}, {"term": "Bad Debt", "full": "Bad Debt / Implicit Price Concession", "category": "Finance", "definition": "Uncollectible patient receivables. Reported as an implicit price concession (revenue reduction) under current GAAP rather than as bad debt expense."}, {"term": "EHR", "full": "Electronic Health Record", "category": "Technology", "definition": "Digital system for managing clinical records. Common LTC platforms include PointClickCare and MatrixCare."}, {"term": "EMR", "full": "Electronic Medical Record", "category": "Technology", "definition": "Often used interchangeably with EHR; technically narrower in scope."}, {"term": "PointClickCare", "full": "PointClickCare (PCC)", "category": "Technology", "definition": "Dominant EHR platform in U.S. senior care; serves SNF, AL, and home health markets."}, {"term": "MatrixCare", "full": "MatrixCare", "category": "Technology", "definition": "Major senior care EHR platform owned by ResMed; strong presence in senior living and home health."}, {"term": "Interoperability", "full": "Interoperability", "category": "Technology", "definition": "Ability of health IT systems to exchange and use information. Subject to ONC and CMS information-blocking rules."}, {"term": "FHIR", "full": "Fast Healthcare Interoperability Resources", "category": "Technology", "definition": "HL7 standard for exchanging healthcare data via APIs. Foundation of current federal interoperability rules."}, {"term": "ONC", "full": "Office of the National Coordinator for Health Information Technology", "category": "Technology", "definition": "HHS office overseeing health IT certification, interoperability, and information blocking enforcement."}, {"term": "TEFCA", "full": "Trusted Exchange Framework and Common Agreement", "category": "Technology", "definition": "Federal framework establishing nationwide health information exchange via Qualified Health Information Networks."}, {"term": "AgeTech", "full": "AgeTech", "category": "Technology", "definition": "Sector of technology products and services designed for older adults, caregivers, and aging services providers."}, {"term": "RPM", "full": "Remote Patient Monitoring", "category": "Technology", "definition": "Use of connected devices to monitor patient physiology outside clinical settings. Reimbursable under Medicare for certain conditions."}, {"term": "Telehealth", "full": "Telehealth", "category": "Technology", "definition": "Delivery of clinical services via telecommunications. Significant flexibilities expanded during COVID-19 PHE; many continue under current law."}, {"term": "AI", "full": "Artificial Intelligence", "category": "Technology", "definition": "Increasingly central to clinical documentation, predictive analytics, and operations in aging services. Subject to emerging federal and state oversight."}];
+
+const state = { query: '', category: 'All' };
+
+const categories = ['All', ...Array.from(new Set(DATA.map(d => d.category))).sort()];
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeRegex(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+function highlight(text, query) {
+  if (!query) return escapeHtml(text);
+  const escaped = escapeHtml(text);
+  const re = new RegExp(`(${escapeRegex(escapeHtml(query))})`, 'gi');
+  return escaped.replace(re, '<mark>$1</mark>');
+}
+
+function renderFilters() {
+  const counts = {};
+  for (const item of DATA) counts[item.category] = (counts[item.category] || 0) + 1;
+  counts['All'] = DATA.length;
+
+  const html = categories.map(cat => {
+    const active = cat === state.category ? 'active' : '';
+    return `<button class="chip ${active}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}<span class="count">${counts[cat]}</span></button>`;
+  }).join('');
+  document.getElementById('filters').innerHTML = html;
+
+  document.querySelectorAll('.chip').forEach(el => {
+    el.addEventListener('click', () => {
+      state.category = el.dataset.cat;
+      renderFilters();
+      render();
+    });
+  });
+}
+
+function render() {
+  const q = state.query.trim().toLowerCase();
+  let filtered = DATA;
+  if (state.category !== 'All') filtered = filtered.filter(d => d.category === state.category);
+  if (q) {
+    filtered = filtered.filter(d =>
+      d.term.toLowerCase().includes(q) ||
+      d.full.toLowerCase().includes(q) ||
+      d.definition.toLowerCase().includes(q)
+    );
+  }
+
+  // Sort: when searching, prioritize term matches; otherwise alphabetical
+  if (q) {
+    filtered.sort((a, b) => {
+      const aTerm = a.term.toLowerCase().startsWith(q) ? 0 : (a.term.toLowerCase().includes(q) ? 1 : 2);
+      const bTerm = b.term.toLowerCase().startsWith(q) ? 0 : (b.term.toLowerCase().includes(q) ? 1 : 2);
+      if (aTerm !== bTerm) return aTerm - bTerm;
+      return a.term.toLowerCase().localeCompare(b.term.toLowerCase());
+    });
+  } else {
+    filtered.sort((a, b) => a.term.toLowerCase().localeCompare(b.term.toLowerCase()));
+  }
+
+  const meta = document.getElementById('meta');
+  meta.textContent = `Showing ${filtered.length} of ${DATA.length} terms` +
+    (state.category !== 'All' ? ` in ${state.category}` : '') +
+    (q ? ` matching "${state.query}"` : '');
+
+  const results = document.getElementById('results');
+  if (filtered.length === 0) {
+    results.innerHTML = `<div class="empty"><h3>No matches</h3><p>Try a different search term or clear filters.</p></div>`;
+    return;
+  }
+
+  results.innerHTML = filtered.map(item => `
+    <div class="term-card">
+      <div class="term-header">
+        <span class="term-acronym">${highlight(item.term, state.query)}</span>
+        <span class="term-full">${highlight(item.full, state.query)}</span>
+        <span class="term-category">${escapeHtml(item.category)}</span>
+      </div>
+      <div class="term-def">${highlight(item.definition, state.query)}</div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('search').addEventListener('input', e => {
+  state.query = e.target.value;
+  render();
+});
+
+renderFilters();
+render();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
